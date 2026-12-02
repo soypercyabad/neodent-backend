@@ -7,6 +7,7 @@ public record CitaResumenResponse(
     Long pacienteId,
     String pacienteNombre,
     String pacienteTelefono,
+    String pacienteTipoDocumento,
     String pacienteNumeroDocumento,
     String odontologoNombre,
     String especialidadNombre,

@@ -1093,6 +1093,7 @@ public class CitaService {
                 paciente.getApellidoMaterno()
             ),
             paciente.getTelefono(),
+            paciente.getTipoDocumento() != null ? paciente.getTipoDocumento().getCodigo() : null,
             paciente.getNumeroDocumento(),
             nombreCompleto(
                 personal.getNombres(),
