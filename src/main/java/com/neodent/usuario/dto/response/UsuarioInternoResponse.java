@@ -17,6 +17,8 @@ public record UsuarioInternoResponse(
     String apellidoPaterno,
     String apellidoMaterno,
     String telefono,
+    java.time.LocalDate fechaNacimiento,
+    String genero,
     Boolean personalActivo,
 
     Long odontologoId,

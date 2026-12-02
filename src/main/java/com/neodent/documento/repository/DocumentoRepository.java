@@ -12,6 +12,8 @@ public interface DocumentoRepository extends JpaRepository<Documento, Long> {
 
     List<Documento> findByPacienteIdOrderByFechaCreacionDesc(Long pacienteId);
 
+    List<Documento> findByCitaIdOrderByFechaCreacionDesc(Long citaId);
+
     List<Documento> findByPacienteIdAndTipoDocumentoOrderByFechaCreacionDesc(Long pacienteId, String tipoDocumento);
 
     Optional<Documento> findByClaveAlmacenamiento(String clave);

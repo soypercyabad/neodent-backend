@@ -39,6 +39,9 @@ public class EvolucionClinica {
     @Column(name = "diagnostico", columnDefinition = "TEXT")
     private String diagnostico;
 
+    @Column(name = "diagnosticos_json", columnDefinition = "TEXT")
+    private String diagnosticosJson;
+
     @Column(name = "procedimiento", columnDefinition = "TEXT")
     private String procedimiento;
 

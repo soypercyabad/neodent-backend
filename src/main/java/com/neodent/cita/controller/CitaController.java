@@ -3,6 +3,7 @@ package com.neodent.cita.controller;
 import com.neodent.cita.dto.request.CancelarCitaRequest;
 import com.neodent.cita.dto.request.ConfirmarCitaRequest;
 import com.neodent.cita.dto.request.CrearReservaCitaRequest;
+import com.neodent.cita.dto.request.FinalizarAtencionRequest;
 import com.neodent.cita.dto.request.LiberarReservaCitaRequest;
 import com.neodent.cita.dto.request.MarcarNoAsistioRequest;
 import com.neodent.cita.dto.request.ReprogramarCitaRequest;
@@ -15,6 +16,8 @@ import com.neodent.cita.dto.response.ReservaCitaResponse;
 import com.neodent.cita.service.CitaService;
 import com.neodent.cita.service.DisponibilidadCitaService;
 import com.neodent.cita.service.ReservaCitaService;
+import com.neodent.historia.dto.EvolucionClinicaDto;
+import com.neodent.historia.service.HistoriaClinicaService;
 import com.neodent.shared.constants.AppConstants;
 import com.neodent.shared.response.PaginaResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +30,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -43,6 +47,7 @@ public class CitaController {
     private final ReservaCitaService reservaCitaService;
     private final CitaService citaService;
     private final DisponibilidadCitaService disponibilidadCitaService;
+    private final HistoriaClinicaService historiaClinicaService;
 
 
 
@@ -223,7 +228,7 @@ public class CitaController {
 
     @Operation(
         summary = "Finalizar atención",
-        description = "Cambia una cita EN_ATENCION al estado ATENDIDA y registra el cambio en historial_cita."
+        description = "Cambia una cita EN_ATENCION al estado ATENDIDA, registra la evolución clínica en la historia clínica del paciente y actualiza el historial."
     )
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Atención finalizada correctamente"),
@@ -231,9 +236,29 @@ public class CitaController {
         @ApiResponse(responseCode = "409", description = "La cita no se encuentra en estado EN_ATENCION")
     })
     @PutMapping("/{citaId}/finalizar-atencion")
-    public CitaResponse finalizarAtencion(@PathVariable Long citaId, @AuthenticationPrincipal Jwt jwt) {
+    public CitaResponse finalizarAtencion(
+        @PathVariable Long citaId,
+        @Valid @RequestBody(required = false) FinalizarAtencionRequest request,
+        @AuthenticationPrincipal Jwt jwt
+    ) {
         Long usuarioId = Long.valueOf(jwt.getSubject());
-        return citaService.finalizarAtencion(citaId, usuarioId);
+        return citaService.finalizarAtencion(citaId, request, usuarioId);
+    }
+
+    @Operation(
+        summary = "Obtener evolución clínica de una cita",
+        description = "Retorna la nota de evolución clínica vinculada a la cita especificada, si existe."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Evolución clínica encontrada"),
+        @ApiResponse(responseCode = "204", description = "La cita no tiene evolución clínica registrada")
+    })
+    @GetMapping("/{citaId}/evolucion")
+    @PreAuthorize("hasAnyRole('ODONTOLOGO', 'ADMIN', 'RECEPCIONISTA', 'PACIENTE')")
+    public ResponseEntity<EvolucionClinicaDto.Response> obtenerEvolucionPorCita(@PathVariable Long citaId) {
+        return historiaClinicaService.obtenerEvolucionPorCita(citaId)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
 

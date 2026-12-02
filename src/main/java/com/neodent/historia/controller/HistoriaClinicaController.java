@@ -84,4 +84,16 @@ public class HistoriaClinicaController {
         EvolucionClinicaDto.Response response = historiaService.agregarEvolucion(pacienteId, request, usuarioId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @Operation(summary = "Consultar evolución clínica vinculada a una cita específica")
+    @GetMapping("/evoluciones/cita/{citaId}")
+    @PreAuthorize("hasAnyRole('ODONTOLOGO', 'ADMIN', 'RECEPCIONISTA', 'PACIENTE')")
+    public ResponseEntity<EvolucionClinicaDto.Response> obtenerEvolucionPorCita(
+        @PathVariable Long pacienteId,
+        @PathVariable Long citaId
+    ) {
+        return historiaService.obtenerEvolucionPorCita(citaId)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.noContent().build());
+    }
 }

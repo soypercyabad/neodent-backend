@@ -35,6 +35,7 @@ public class PacienteMapper {
             paciente.getApellidoPaterno(),
             paciente.getApellidoMaterno(),
             paciente.getFechaNacimiento(),
+            paciente.getGenero(),
             paciente.getTelefono(),
             paciente.getCorreo(),
             paciente.getDireccion(),

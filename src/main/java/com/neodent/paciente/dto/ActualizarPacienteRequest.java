@@ -23,6 +23,9 @@ public record ActualizarPacienteRequest(
     LocalDate fechaNacimiento,
 
     @Size(max = 20)
+    String genero,
+
+    @Size(max = 20)
     String telefono,
 
     @Email(message = "El correo electrónico no es válido")
@@ -44,6 +47,6 @@ public record ActualizarPacienteRequest(
         String email,
         String direccion
     ) {
-        this(nombres, apellidoPaterno, apellidoMaterno, fechaNacimiento, telefono, email, direccion, null);
+        this(nombres, apellidoPaterno, apellidoMaterno, fechaNacimiento, null, telefono, email, direccion, null);
     }
 }

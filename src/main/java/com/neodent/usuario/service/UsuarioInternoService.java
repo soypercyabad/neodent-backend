@@ -106,6 +106,8 @@ public class UsuarioInternoService {
         personal.setApellidoPaterno(request.apellidoPaterno().trim());
         personal.setApellidoMaterno(limpiar(request.apellidoMaterno()));
         personal.setTelefono(limpiar(request.telefono()));
+        personal.setFechaNacimiento(request.fechaNacimiento());
+        personal.setGenero(limpiar(request.genero()) != null ? limpiar(request.genero()).toUpperCase() : null);
         personal.setActivo(true);
 
         personal = personalRepository.save(personal);
@@ -215,6 +217,8 @@ public class UsuarioInternoService {
         personal.setApellidoPaterno(NameFormatter.format(request.apellidoPaterno()));
         personal.setApellidoMaterno(NameFormatter.format(request.apellidoMaterno()));
         personal.setTelefono(limpiar(request.telefono()));
+        personal.setFechaNacimiento(request.fechaNacimiento());
+        personal.setGenero(limpiar(request.genero()) != null ? limpiar(request.genero()).toUpperCase() : null);
 
         usuarioRepository.save(usuario);
         personalRepository.save(personal);
@@ -328,6 +332,8 @@ public class UsuarioInternoService {
                 personal.getApellidoPaterno(),
                 personal.getApellidoMaterno(),
                 personal.getTelefono(),
+                personal.getFechaNacimiento(),
+                personal.getGenero(),
                 personal.getActivo(),
 
                 odontologo != null ? odontologo.getId() : null,
@@ -638,6 +644,8 @@ public class UsuarioInternoService {
             personal.getApellidoPaterno(),
             personal.getApellidoMaterno(),
             personal.getTelefono(),
+            personal.getFechaNacimiento(),
+            personal.getGenero(),
             personal.getActivo(),
 
             odontologo.map(Odontologo::getId).orElse(null),

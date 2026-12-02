@@ -40,6 +40,9 @@ public record CrearPacienteRequest(
     @Schema(description = "Fecha de nacimiento", example = "2001-04-12")
     LocalDate fechaNacimiento,
 
+    @Schema(description = "Género del paciente", example = "MASCULINO")
+    String genero,
+
     @Schema(description = "Número telefónico", example = "987123456")
     @Size(max = 20)
     String telefono,
@@ -71,6 +74,6 @@ public record CrearPacienteRequest(
         String email,
         String direccion
     ) {
-        this(tipoDocumento, numeroDocumento, nombres, apellidoPaterno, apellidoMaterno, fechaNacimiento, telefono, email, direccion, null, null);
+        this(tipoDocumento, numeroDocumento, nombres, apellidoPaterno, apellidoMaterno, fechaNacimiento, null, telefono, email, direccion, null, null);
     }
 }

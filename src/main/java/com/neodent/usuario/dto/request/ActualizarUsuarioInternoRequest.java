@@ -15,6 +15,8 @@ public record ActualizarUsuarioInternoRequest(
     @NotBlank @Size(max = 60) String apellidoPaterno,
     @Size(max = 60) String apellidoMaterno,
     @Size(max = 20) String telefono,
+    java.time.LocalDate fechaNacimiento,
+    @Size(max = 20) String genero,
 
     @Size(max = 30) String numeroColegiatura,
     Set<Integer> especialidadIds

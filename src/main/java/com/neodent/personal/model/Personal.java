@@ -41,8 +41,14 @@ public class Personal {
     @Column(name = "apellido_materno", length = 60)
     private String apellidoMaterno;
 
+    @Column(name = "fecha_nacimiento")
+    private java.time.LocalDate fechaNacimiento;
+
     @Column(name = "telefono", length = 20)
     private String telefono;
+
+    @Column(name = "genero", length = 20)
+    private String genero;
 
     @Column(name = "activo", nullable = false)
     private Boolean activo = true;

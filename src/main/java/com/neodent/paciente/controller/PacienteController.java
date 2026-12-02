@@ -189,13 +189,22 @@ public class PacienteController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "desc") String direction) {
+        if ("email".equals(sortBy)) {
+            sortBy = "correo";
+        } else if ("sedeRegistroNombre".equals(sortBy)) {
+            sortBy = "sedeRegistro.nombre";
+        }
+
         List<String> camposOrdenPermitidos = List.of(
                 "id",
                 "nombres",
                 "apellidoPaterno",
                 "numeroDocumento",
+                "correo",
                 "fechaCreacion",
-                "origenRegistro");
+                "origenRegistro",
+                "sedeRegistro.nombre",
+                "activo");
 
         if (!camposOrdenPermitidos.contains(sortBy)) {
             sortBy = "id";

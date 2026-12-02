@@ -13,6 +13,7 @@ public record PacienteResponse(
     String apellidoPaterno,
     String apellidoMaterno,
     LocalDate fechaNacimiento,
+    String genero,
     String telefono,
     String email,
     String direccion,

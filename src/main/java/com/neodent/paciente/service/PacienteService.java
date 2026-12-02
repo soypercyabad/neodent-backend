@@ -75,6 +75,7 @@ public class PacienteService {
         paciente.setApellidoPaterno(NameFormatter.format(request.apellidoPaterno()));
         paciente.setApellidoMaterno(NameFormatter.format(request.apellidoMaterno()));
         paciente.setFechaNacimiento(request.fechaNacimiento());
+        paciente.setGenero(request.genero() != null && !request.genero().isBlank() ? request.genero().trim().toUpperCase() : null);
         paciente.setTelefono(telefono);
         paciente.setCorreo(email);
         paciente.setDireccion(normalizarTextoOpcional(request.direccion()));
@@ -122,6 +123,7 @@ public class PacienteService {
         paciente.setApellidoPaterno(NameFormatter.format(request.apellidoPaterno()));
         paciente.setApellidoMaterno(NameFormatter.format(request.apellidoMaterno()));
         paciente.setFechaNacimiento(request.fechaNacimiento());
+        paciente.setGenero(request.genero() != null && !request.genero().isBlank() ? request.genero().trim().toUpperCase() : null);
         paciente.setTelefono(telefono);
         paciente.setCorreo(email);
         paciente.setDireccion(normalizarTextoOpcional(request.direccion()));
@@ -194,6 +196,7 @@ public class PacienteService {
         paciente.setApellidoPaterno(NameFormatter.format(request.apellidoPaterno()));
         paciente.setApellidoMaterno(NameFormatter.format(request.apellidoMaterno()));
         paciente.setFechaNacimiento(request.fechaNacimiento());
+        paciente.setGenero(request.genero() != null && !request.genero().isBlank() ? request.genero().trim().toUpperCase() : null);
         paciente.setTelefono(telefono);
         paciente.setCorreo(email);
         paciente.setDireccion(normalizarTextoOpcional(request.direccion()));

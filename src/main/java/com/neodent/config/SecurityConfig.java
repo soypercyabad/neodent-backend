@@ -107,6 +107,31 @@ public class SecurityConfig {
                     AppConstants.Roles.ODONTOLOGO
                 )
 
+                /* Catálogos clínicos (alergias, patologías, hábitos, medicamentos) */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/catalogos-clinicos",
+                    "/api/catalogos-clinicos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/catalogos-clinicos",
+                    "/api/catalogos-clinicos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.ODONTOLOGO
+                )
+                .requestMatchers(
+                    "/api/catalogos-clinicos/**"
+                ).hasRole(
+                    AppConstants.Roles.ADMIN
+                )
+
                 /* Historia clínica y Odontograma */
                 .requestMatchers(
                     HttpMethod.GET,
@@ -155,6 +180,27 @@ public class SecurityConfig {
                 )
 
                 /* Consulta de pacientes */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/pacientes/*/tratamientos",
+                    "/api/pacientes/*/tratamientos/**",
+                    "/api/pacientes/*/recetas",
+                    "/api/pacientes/*/recetas/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+                .requestMatchers(
+                    "/api/pacientes/*/tratamientos",
+                    "/api/pacientes/*/tratamientos/**",
+                    "/api/pacientes/*/recetas",
+                    "/api/pacientes/*/recetas/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.ODONTOLOGO
+                )
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/pacientes/**"
@@ -276,6 +322,16 @@ public class SecurityConfig {
                     AppConstants.Roles.ADMIN
                 )
 
+                /* Lectura del catálogo de servicios para personal clínico y administrativo. */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/servicios"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO
+                )
+
                 /* Administración de servicios: únicamente ADMIN. */
                 .requestMatchers(
                     "/api/servicios",
@@ -288,6 +344,17 @@ public class SecurityConfig {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/citas/detalle/*"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+
+                /* Consultar evolución clínica de una cita. */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/citas/*/evolucion"
                 ).hasAnyRole(
                     AppConstants.Roles.ADMIN,
                     AppConstants.Roles.RECEPCIONISTA,
@@ -311,6 +378,82 @@ public class SecurityConfig {
                 ).hasAnyRole(
                     AppConstants.Roles.ADMIN,
                     AppConstants.Roles.RECEPCIONISTA
+                )
+
+                /* Pagos y Comprobantes (Recepción y Administración) */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/pagos",
+                    "/api/pagos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/pagos",
+                    "/api/pagos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA
+                )
+
+                /* Planes de Tratamiento */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/tratamientos",
+                    "/api/tratamientos/**",
+                    "/api/pacientes/*/tratamientos",
+                    "/api/pacientes/*/tratamientos/**",
+                    "/api/pacientes/*/recetas",
+                    "/api/pacientes/*/recetas/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+                .requestMatchers(
+                    "/api/tratamientos",
+                    "/api/tratamientos/**",
+                    "/api/pacientes/*/tratamientos",
+                    "/api/pacientes/*/tratamientos/**",
+                    "/api/pacientes/*/recetas",
+                    "/api/pacientes/*/recetas/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.ODONTOLOGO
+                )
+
+                /* Documentos Clínicos y Radiografías */
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/documentos-clinicos",
+                    "/api/documentos-clinicos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO,
+                    AppConstants.Roles.PACIENTE
+                )
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/documentos-clinicos",
+                    "/api/documentos-clinicos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.RECEPCIONISTA,
+                    AppConstants.Roles.ODONTOLOGO
+                )
+                .requestMatchers(
+                    HttpMethod.DELETE,
+                    "/api/documentos-clinicos",
+                    "/api/documentos-clinicos/**"
+                ).hasAnyRole(
+                    AppConstants.Roles.ADMIN,
+                    AppConstants.Roles.ODONTOLOGO
                 )
 
                 /* Catálogo activo de tipos de bloqueo */

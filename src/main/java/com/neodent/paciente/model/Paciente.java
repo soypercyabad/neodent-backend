@@ -48,6 +48,9 @@ public class Paciente {
     @Column(name = "fecha_nacimiento")
     private LocalDate fechaNacimiento;
 
+    @Column(name = "genero", length = 20)
+    private String genero;
+
     @Column(name = "telefono", length = 20)
     private String telefono;
 

@@ -43,7 +43,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.neodent.dni.util.DniDataMasker;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 

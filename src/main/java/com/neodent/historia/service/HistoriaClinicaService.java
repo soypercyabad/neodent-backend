@@ -138,6 +138,23 @@ public class HistoriaClinicaService {
         return mapearResponse(actualizada);
     }
 
+    @Transactional
+    public HistoriaClinica obtenerOCrearHistoria(Long pacienteId) {
+        return historiaRepository.findByPacienteId(pacienteId)
+            .orElseGet(() -> {
+                Paciente paciente = pacienteRepository.findById(pacienteId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Paciente no encontrado con ID: " + pacienteId));
+                HistoriaClinica hc = new HistoriaClinica(paciente, null, null, null);
+                return historiaRepository.save(hc);
+            });
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<EvolucionClinicaDto.Response> obtenerEvolucionPorCita(Long citaId) {
+        return evolucionRepository.findByCitaId(citaId)
+            .map(this::mapearEvolucion);
+    }
+
     @Transactional(readOnly = true)
     public List<EvolucionClinicaDto.Response> listarEvoluciones(Long pacienteId) {
         HistoriaClinica historia = historiaRepository.findByPacienteId(pacienteId)
@@ -151,8 +168,7 @@ public class HistoriaClinicaService {
 
     @Transactional
     public EvolucionClinicaDto.Response agregarEvolucion(Long pacienteId, EvolucionClinicaDto.Request request, Long usuarioId) {
-        HistoriaClinica historia = historiaRepository.findByPacienteId(pacienteId)
-            .orElseThrow(() -> new ResourceNotFoundException("Historia clínica no encontrada para paciente ID: " + pacienteId));
+        HistoriaClinica historia = obtenerOCrearHistoria(pacienteId);
 
         Odontologo odontologo = resolverOdontologoPorUsuario(usuarioId);
 

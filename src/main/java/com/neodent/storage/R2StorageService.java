@@ -1,6 +1,7 @@
 package com.neodent.storage;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -14,6 +15,8 @@ import software.amazon.awssdk.regions.Region;
 
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -23,6 +26,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.net.URI;
+import java.time.Duration;
 
 @Slf4j
 @Service
@@ -45,6 +49,7 @@ public class R2StorageService implements StorageService {
     private String publicUrl;
 
     private S3Client s3Client;
+    private S3Presigner s3Presigner;
 
     @PostConstruct
     void inicializar() {
@@ -61,8 +66,31 @@ public class R2StorageService implements StorageService {
                     .credentialsProvider(StaticCredentialsProvider.create(credentials))
                     .serviceConfiguration(configuracionS3)
                     .build();
+
+            s3Presigner = S3Presigner.builder()
+                    .endpointOverride(URI.create(endpoint))
+                    .region(Region.of("auto"))
+                    .credentialsProvider(StaticCredentialsProvider.create(credentials))
+                    .serviceConfiguration(configuracionS3)
+                    .build();
+
+            log.info("S3Client y S3Presigner para Cloudflare R2 inicializados correctamente.");
         } catch (Exception e) {
-            log.warn("No se pudo inicializar S3Client para Cloudflare R2: {}", e.getMessage());
+            log.warn("No se pudo inicializar S3Client/S3Presigner para Cloudflare R2: {}", e.getMessage());
+        }
+    }
+
+    @PreDestroy
+    void cerrar() {
+        if (s3Presigner != null) {
+            try {
+                s3Presigner.close();
+            } catch (Exception ignored) {}
+        }
+        if (s3Client != null) {
+            try {
+                s3Client.close();
+            } catch (Exception ignored) {}
         }
     }
 
@@ -123,6 +151,26 @@ public class R2StorageService implements StorageService {
             String base = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
             return base + "/" + clave;
         }
+
+        // Generar URL prefirmada temporal para visualización/descarga segura
+        if (s3Presigner != null) {
+            try {
+                GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(clave)
+                        .build();
+
+                GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+                        .signatureDuration(Duration.ofMinutes(60))
+                        .getObjectRequest(getObjectRequest)
+                        .build();
+
+                return s3Presigner.presignGetObject(presignRequest).url().toString();
+            } catch (Exception e) {
+                log.warn("No se pudo generar URL prefirmada para {}: {}", clave, e.getMessage());
+            }
+        }
+
         String base = endpoint != null && endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
         if (base != null && !base.contains(bucket)) {
             base = base.replace("https://", "https://" + bucket + ".");

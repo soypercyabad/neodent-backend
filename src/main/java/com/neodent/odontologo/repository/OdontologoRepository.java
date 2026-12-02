@@ -14,6 +14,8 @@ public interface OdontologoRepository extends JpaRepository<Odontologo, Long> {
 
     Optional<Odontologo> findByPersonalId(Long personalId);
 
+    Optional<Odontologo> findByPersonalUsuarioId(Long usuarioId);
+
     List<Odontologo> findAllByPersonalIdIn(List<Long> personalIds);
 
     Optional<Odontologo> findByIdAndActivoTrue(Long id);

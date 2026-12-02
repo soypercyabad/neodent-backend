@@ -3,6 +3,7 @@ package com.neodent.cita.service;
 import com.neodent.auth.service.AccountInvitation;
 import com.neodent.auth.service.AccountInvitationService;
 import com.neodent.cita.dto.request.CancelarCitaRequest;
+import com.neodent.cita.dto.request.FinalizarAtencionRequest;
 import com.neodent.cita.dto.request.MarcarNoAsistioRequest;
 import com.neodent.cita.dto.request.ReprogramarCitaRequest;
 import com.neodent.cita.dto.response.CitaResponse;
@@ -19,10 +20,18 @@ import com.neodent.cita.repository.EstadoCitaRepository;
 import com.neodent.cita.repository.HistorialCitaRepository;
 import com.neodent.cita.repository.HorarioOdontologoRepository;
 import com.neodent.cita.repository.ReservaCitaTemporalRepository;
+import com.neodent.historia.model.EvolucionClinica;
+import com.neodent.historia.model.HistoriaClinica;
+import com.neodent.historia.repository.EvolucionClinicaRepository;
+import com.neodent.historia.repository.HistoriaClinicaRepository;
 import com.neodent.notification.dto.CitaConfirmadaEmailData;
 import com.neodent.notification.dto.CitaCanceladaEmailData;
 import com.neodent.notification.dto.CitaReprogramadaEmailData;
 import com.neodent.notification.service.EmailService;
+import com.neodent.odontograma.repository.OdontogramaRepository;
+import com.neodent.tratamiento.model.ItemTratamiento;
+import com.neodent.tratamiento.repository.ItemTratamientoRepository;
+import com.neodent.odontologo.model.Odontologo;
 import com.neodent.odontologo.repository.OdontologoRepository;
 import com.neodent.paciente.model.Paciente;
 import com.neodent.servicio.repository.ServicioSedeRepository;
@@ -67,6 +76,10 @@ public class CitaService {
     private final EmailService emailService;
     private final NotificacionService notificacionService;
     private final ServicioSedeRepository servicioSedeRepository;
+    private final HistoriaClinicaRepository historiaRepository;
+    private final EvolucionClinicaRepository evolucionRepository;
+    private final OdontogramaRepository odontogramaRepository;
+    private final ItemTratamientoRepository itemTratamientoRepository;
     private final Clock clock;
     private static final long TOLERANCIA_NO_ASISTENCIA_MINUTOS = 15;
     private static final long TOLERANCIA_INICIO_ATENCION_MINUTOS = 15;
@@ -712,7 +725,7 @@ public class CitaService {
     }
 
     @Transactional
-    public CitaResponse finalizarAtencion(Long citaId, Long usuarioId) {
+    public CitaResponse finalizarAtencion(Long citaId, FinalizarAtencionRequest request, Long usuarioId) {
         Cita cita = citaRepository.findByIdParaActualizar(citaId)
             .orElseThrow(() -> new ResourceNotFoundException("Cita no encontrada"));
 
@@ -736,13 +749,70 @@ public class CitaService {
 
         Cita citaGuardada = citaRepository.save(cita);
 
+        // Si se envió registro clínico de atención, persistirlo atómicamente vinculado a la cita
+        if (request != null && request.diagnostico() != null && !request.diagnostico().isBlank()) {
+            Long pacienteId = citaGuardada.getPaciente().getId();
+            HistoriaClinica historia = historiaRepository.findByPacienteId(pacienteId)
+                .orElseGet(() -> {
+                    HistoriaClinica nuevaHc = new HistoriaClinica(citaGuardada.getPaciente(), null, null, null);
+                    return historiaRepository.save(nuevaHc);
+                });
+
+            Odontologo odontologo = citaGuardada.getOdontologoEspecialidad().getOdontologo();
+
+            EvolucionClinica evolucion = evolucionRepository.findByCitaId(citaGuardada.getId())
+                .orElseGet(() -> new EvolucionClinica(
+                    historia,
+                    citaGuardada,
+                    odontologo,
+                    request.diagnostico().trim(),
+                    request.procedimiento() != null ? request.procedimiento().trim() : null,
+                    request.indicaciones() != null ? request.indicaciones().trim() : null,
+                    request.observaciones() != null ? request.observaciones().trim() : null
+                ));
+
+            if (evolucion.getId() != null) {
+                evolucion.setDiagnostico(request.diagnostico().trim());
+                if (request.procedimiento() != null) evolucion.setProcedimiento(request.procedimiento().trim());
+                if (request.indicaciones() != null) evolucion.setIndicaciones(request.indicaciones().trim());
+                if (request.observaciones() != null) evolucion.setObservaciones(request.observaciones().trim());
+            }
+
+            evolucionRepository.save(evolucion);
+            log.info("Evolución clínica registrada atómicamente para cita ID: {} y paciente ID: {}", citaGuardada.getId(), pacienteId);
+
+            if (Boolean.TRUE.equals(request.actualizarOdontograma())) {
+                odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId())
+                    .ifPresent(od -> {
+                        od.setCita(citaGuardada);
+                        if (request.observacionesOdontograma() != null && !request.observacionesOdontograma().isBlank()) {
+                            od.setObservaciones(request.observacionesOdontograma().trim());
+                        }
+                        odontogramaRepository.save(od);
+                        log.info("Odontograma ID: {} vinculado a cita ID: {}", od.getId(), citaGuardada.getId());
+                    });
+            }
+        }
+
+        // Marcar ítems de plan de tratamiento asociados a esta cita como REALIZADOS
+        List<ItemTratamiento> itemsTratamiento = itemTratamientoRepository.findByCitaId(citaGuardada.getId());
+        LocalDateTime fechaFinAtencion = LocalDateTime.now(clock);
+        for (ItemTratamiento it : itemsTratamiento) {
+            it.setEstado("REALIZADO");
+            it.setFechaRealizacion(fechaFinAtencion);
+            itemTratamientoRepository.save(it);
+            log.info("Ítem de tratamiento ID: {} marcado como REALIZADO tras finalizar cita ID: {}", it.getId(), citaGuardada.getId());
+        }
+
         HistorialCita historial = new HistorialCita();
         historial.setCita(citaGuardada);
         historial.setUsuario(usuario);
         historial.setAccion(AppConstants.AccionesHistorialCita.ATENDIDA);
         historial.setEstadoAnterior(estadoAnterior);
         historial.setEstadoNuevo(estadoAtendida);
-        historial.setMotivo("Atención finalizada");
+        historial.setMotivo(request != null && request.procedimiento() != null && !request.procedimiento().isBlank() 
+            ? "Atención finalizada: " + request.procedimiento().trim() 
+            : "Atención finalizada");
 
         historialCitaRepository.save(historial);
 
@@ -759,6 +829,11 @@ public class CitaService {
             citaGuardada.getFechaHoraFin(),
             "Atención finalizada correctamente"
         );
+    }
+
+    @Transactional
+    public CitaResponse finalizarAtencion(Long citaId, Long usuarioId) {
+        return finalizarAtencion(citaId, null, usuarioId);
     }
 
     private void validarOdontologoPropietario(Cita cita, Long usuarioId) {
