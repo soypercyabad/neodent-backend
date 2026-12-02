@@ -82,10 +82,11 @@ public class OdontogramaController {
     @PreAuthorize("hasAnyRole('ODONTOLOGO', 'ADMIN', 'RECEPCIONISTA', 'PACIENTE')")
     public ResponseEntity<OdontogramaResponse> obtenerOdontograma(
         @PathVariable Long pacienteId,
+        @RequestParam(required = false) Long citaId,
         @AuthenticationPrincipal Jwt jwt
     ) {
         Long usuarioId = jwt != null ? Long.valueOf(jwt.getSubject()) : null;
-        return ResponseEntity.ok(odontogramaService.obtenerOdontogramaActual(pacienteId, usuarioId));
+        return ResponseEntity.ok(odontogramaService.obtenerOdontogramaActual(pacienteId, usuarioId, citaId));
     }
 
     @Operation(summary = "Actualizar estado de una pieza dental o superficie en el odontograma")
@@ -93,11 +94,12 @@ public class OdontogramaController {
     @PreAuthorize("hasAnyRole('ODONTOLOGO', 'ADMIN')")
     public ResponseEntity<OdontogramaResponse> actualizarPieza(
         @PathVariable Long pacienteId,
+        @RequestParam(required = false) Long citaId,
         @Valid @RequestBody ActualizarPiezaRequest request,
         @AuthenticationPrincipal Jwt jwt
     ) {
         Long usuarioId = jwt != null ? Long.valueOf(jwt.getSubject()) : null;
-        OdontogramaResponse response = odontogramaService.actualizarPieza(pacienteId, request, usuarioId);
+        OdontogramaResponse response = odontogramaService.actualizarPieza(pacienteId, request, usuarioId, citaId);
         return ResponseEntity.ok(response);
     }
 
@@ -107,9 +109,10 @@ public class OdontogramaController {
     public ResponseEntity<OdontogramaResponse> limpiarPieza(
         @PathVariable Long pacienteId,
         @PathVariable Integer numeroPieza,
-        @RequestParam(required = false) String superficie
+        @RequestParam(required = false) String superficie,
+        @RequestParam(required = false) Long citaId
     ) {
-        OdontogramaResponse response = odontogramaService.limpiarPieza(pacienteId, numeroPieza, superficie);
+        OdontogramaResponse response = odontogramaService.limpiarPieza(pacienteId, numeroPieza, superficie, citaId);
         return ResponseEntity.ok(response);
     }
 }

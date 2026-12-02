@@ -12,5 +12,6 @@ public record PiezaDentalDetalleDto(
     String colorHexadecimal,
     String observacion,
     String estado,
-    LocalDateTime fecha
+    LocalDateTime fecha,
+    Long citaId
 ) {}

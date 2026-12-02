@@ -221,6 +221,9 @@ public class TratamientoService {
     public void marcarRealizadosPorCita(Long citaId) {
         List<ItemTratamiento> items = itemTratamientoRepository.findByCitaId(citaId);
         for (ItemTratamiento item : items) {
+            if ("PRESUPUESTADO".equalsIgnoreCase(item.getEstado())) {
+                continue;
+            }
             item.setEstado("REALIZADO");
             item.setFechaRealizacion(LocalDateTime.now());
             itemTratamientoRepository.save(item);

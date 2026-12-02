@@ -36,6 +36,9 @@ public class OdontogramaDetalle {
     @Column(name = "observacion", length = 255)
     private String observacion;
 
+    @Column(name = "id_cita")
+    private Long citaId;
+
     @Column(name = "fecha_creacion", insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

@@ -221,20 +221,28 @@ public class OdontogramaService {
 
     @Transactional
     public OdontogramaResponse obtenerOdontogramaActual(Long pacienteId, Long usuarioId) {
+        return obtenerOdontogramaActual(pacienteId, usuarioId, null);
+    }
+
+    @Transactional
+    public OdontogramaResponse obtenerOdontogramaActual(Long pacienteId, Long usuarioId, Long citaId) {
         HistoriaClinica historia = obtenerOCrearHistoria(pacienteId);
 
-        Odontograma odontograma = odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId())
-            .orElseGet(() -> crearOdontogramaInicial(historia, usuarioId));
+        Odontograma odontograma = obtenerOCrearOdontograma(historia, usuarioId, citaId);
 
         return mapearOdontograma(odontograma);
     }
 
     @Transactional
     public OdontogramaResponse actualizarPieza(Long pacienteId, ActualizarPiezaRequest request, Long usuarioId) {
+        return actualizarPieza(pacienteId, request, usuarioId, null);
+    }
+
+    @Transactional
+    public OdontogramaResponse actualizarPieza(Long pacienteId, ActualizarPiezaRequest request, Long usuarioId, Long citaId) {
         HistoriaClinica historia = obtenerOCrearHistoria(pacienteId);
 
-        Odontograma odontograma = odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId())
-            .orElseGet(() -> crearOdontogramaInicial(historia, usuarioId));
+        Odontograma odontograma = obtenerOCrearOdontograma(historia, usuarioId, citaId);
 
         // Resolución tolerante y robusta de la condición
         CondicionOdontograma condicion = null;
@@ -303,6 +311,9 @@ public class OdontogramaService {
                 condicion,
                 finalObs
             );
+            if (citaId != null) {
+                detalle.setCitaId(citaId);
+            }
             detalleRepository.save(detalle);
         }
 
@@ -314,9 +325,16 @@ public class OdontogramaService {
 
     @Transactional
     public OdontogramaResponse limpiarPieza(Long pacienteId, Integer numeroPieza, String superficie) {
+        return limpiarPieza(pacienteId, numeroPieza, superficie, null);
+    }
+
+    @Transactional
+    public OdontogramaResponse limpiarPieza(Long pacienteId, Integer numeroPieza, String superficie, Long citaId) {
         HistoriaClinica historia = obtenerOCrearHistoria(pacienteId);
 
-        Odontograma odontograma = odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId())
+        Odontograma odontograma = (citaId != null
+            ? odontogramaRepository.findByCitaId(citaId)
+            : odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId()))
             .orElseThrow(() -> new ResourceNotFoundException("No se encontró odontograma activo para el paciente."));
 
         Byte piezaByte = numeroPieza != null ? numeroPieza.byteValue() : null;
@@ -339,6 +357,11 @@ public class OdontogramaService {
                 HistoriaClinica hc = new HistoriaClinica(paciente, null, null, null);
                 return historiaRepository.save(hc);
             });
+    }
+
+    private Odontograma obtenerOCrearOdontograma(HistoriaClinica historia, Long usuarioId, Long citaId) {
+        return odontogramaRepository.findFirstByHistoriaClinicaIdOrderByFechaDesc(historia.getId())
+            .orElseGet(() -> crearOdontogramaInicial(historia, usuarioId));
     }
 
     private Odontograma crearOdontogramaInicial(HistoriaClinica historia, Long usuarioId) {
@@ -386,7 +409,8 @@ public class OdontogramaService {
                     d.getCondicion().getColorHexadecimal(),
                     cleanObs != null && !cleanObs.isBlank() ? cleanObs : null,
                     estado,
-                    d.getFechaCreacion() != null ? d.getFechaCreacion() : o.getFecha()
+                    d.getFechaCreacion() != null ? d.getFechaCreacion() : o.getFecha(),
+                    d.getCitaId()
                 );
             })
             .toList();
